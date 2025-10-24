@@ -7,38 +7,45 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { Brain, Mail, Lock, AlertCircle } from 'lucide-react';
+import { Mail, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react'; // Se agregan Eye y EyeOff para mostrar/ocultar contraseña
 
 //--------------------------------------------------------------------------------
-//Inicio de sesión
+// Inicio de sesión
 const LoginPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { login } = useAuth();
+
+  // Estado del formulario
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
+
+  // Estado para mostrar advertencia si no se usa correo institucional
   const [showWarning, setShowWarning] = useState(false);
 
-//--------------------------------------------------------------------------------
-//Verifica que el correo tengo @estudiantes.utec.edu.uy, muestra advertencia si no es así y tambien si contiene @.
+  // Nuevo estado para mostrar/ocultar contraseña
+  const [showPassword, setShowPassword] = useState(false);
+
+  //--------------------------------------------------------------------------------
+  // Maneja cambios en los campos del formulario
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
 
+    // Si es email, verifica si termina con @estudiantes.utec.edu.uy
     if (name === 'email' && value.includes('@')) {
       setShowWarning(!value.endsWith('@estudiantes.utec.edu.uy'));
     }
   };
-//--------------------------------------------------------------------------------
 
-//--------------------------------------------------------------------------------
-//Verifica que el correo tenga @ y que las contraseñas coincidan
-//Envía el formulario de inicio de sesión al backend y maneja la respuesta
+  //--------------------------------------------------------------------------------
+  // Envía el formulario al backend
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Validación básica del correo
     if (!formData.email.includes('@')) {
       toast({
         title: 'Error',
@@ -61,13 +68,15 @@ const LoginPage = () => {
       const data = await response.json();
 
       if (response.ok) {
+        // Login exitoso
         login({ id: data.user._id, name: data.user.nombre, email: data.user.email });
         toast({
           title: "¡Bienvenido!",
-          description: `Hola ${data.user.nombre}, es genial verte de nuevo 🎉`
+          description: `Hola ${data.user.nombre}, es genial verte de nuevo`
         });
         navigate("/dashboard");
       } else {
+        // Error de autenticación
         toast({
           title: "Error de autenticación",
           description: data.message || "Correo o contraseña incorrectos",
@@ -75,6 +84,7 @@ const LoginPage = () => {
         });
       }
     } catch (error) {
+      // Error de servidor
       toast({
         title: "Error del servidor",
         description: error.message,
@@ -83,11 +93,16 @@ const LoginPage = () => {
     }
   };
 
+  //--------------------------------------------------------------------------------
+  // Renderizado de la página
   return (
     <>
       <Helmet>
         <title>Iniciar sesión - ConcenTrato</title>
-        <meta name="description" content="Inicia sesión en ConcenTrato para acceder a tus pactos grupales y mejorar tu concentración." />
+        <meta
+          name="description"
+          content="Inicia sesión en ConcenTrato para acceder a tus pactos grupales y mejorar tu concentración."
+        />
       </Helmet>
 
       <div className="min-h-screen flex items-center justify-center p-4">
@@ -97,23 +112,30 @@ const LoginPage = () => {
           className="w-full max-w-md"
         >
           <div className="glass-effect rounded-2xl p-8 shadow-2xl">
+            {/* Logo y nombre */}
             <div className="flex justify-center mb-6">
               <Link to="/" className="flex items-center gap-2">
-                <div className="w-12 h-12 utec-gradient rounded-xl flex items-center justify-center">
-                  <Brain className="w-7 h-7 text-white" />
-                </div>
-                <span className="text-2xl font-bold bg-gradient-to-r from-[#00AEEF] to-cyan-600 bg-clip-text text-transparent">
-                  ConcenTrato
+                <img
+                  src="/logo.png"
+                  alt="Logo ConcenTrato"
+                  className="w-12 h-12 rounded-xl object-contain"
+                />
+                <span className="text-2xl font-bold">
+                  <span className="text-black">Concen</span>
+                  <span className="text-[#00AEEF]">Trato</span>
                 </span>
               </Link>
             </div>
 
+            {/* Título y subtítulo */}
             <h1 className="text-3xl font-bold text-center mb-2">Iniciar sesión</h1>
             <p className="text-gray-600 text-center mb-8">
-              Bienvenido de vuelta, ¡sigamos concentrados!
+              Bienvenido/a Nuevamente, ¡Sigamos concentrados!
             </p>
 
+            {/* Formulario */}
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Campo email */}
               <div className="space-y-2">
                 <Label htmlFor="email">Correo electrónico</Label>
                 <div className="relative">
@@ -143,6 +165,7 @@ const LoginPage = () => {
                 )}
               </div>
 
+              {/* Campo contraseña con ver/ocultar */}
               <div className="space-y-2">
                 <Label htmlFor="password">Contraseña</Label>
                 <div className="relative">
@@ -150,16 +173,24 @@ const LoginPage = () => {
                   <Input
                     id="password"
                     name="password"
-                    type="password"
+                    type={showPassword ? "text" : "password"} // mostrar u ocultar
                     placeholder="••••••••••"
                     value={formData.password}
                     onChange={handleChange}
-                    className="pl-10"
+                    className="pl-10 pr-10"
                     required
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-2.5 text-gray-500 hover:text-gray-700"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
                 </div>
               </div>
 
+              {/* Botón de enviar */}
               <Button
                 type="submit"
                 className="w-full utec-gradient hover:opacity-90 transition-opacity"
@@ -169,6 +200,7 @@ const LoginPage = () => {
               </Button>
             </form>
 
+            {/* Link a registro */}
             <div className="mt-6 text-center">
               <p className="text-gray-600">
                 ¿No tienes cuenta?{' '}
@@ -179,15 +211,6 @@ const LoginPage = () => {
                   Regístrate aquí
                 </Link>
               </p>
-            </div>
-
-            <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-sm text-blue-800 font-semibold mb-2">Usuarios de prueba:</p>
-              <div className="space-y-1 text-sm text-blue-700">
-                <p>📧 juan@gmail.com - 🔑 123456789Aa@</p>
-                <p>📧 alan@gmail.com - 🔑 123456789Aa@</p>
-                <p>Igual ahora no estarian andando jeje</p>
-              </div>
             </div>
           </div>
         </motion.div>
